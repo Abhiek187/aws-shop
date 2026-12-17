@@ -13,7 +13,7 @@ lint = true
 [default.deploy.parameters]
 capabilities = "CAPABILITY_IAM"
 confirm_changeset = true
-resolve_s3 = true
+s3_bucket = "aws-sam-cli-managed-default-samclisourcebucket-f15r8mu61st7"
 stack_name = "AWS-Shop-Store-Service"
 s3_prefix = "AWS-Shop-Store-Service"
 region = "us-east-1"
