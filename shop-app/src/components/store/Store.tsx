@@ -36,17 +36,15 @@ const Store = () => {
   );
   const [getToken, loginResult] = useGetTokenMutation();
   // Prevent the token API from being called twice in strict mode
-  const tokenApiCalled = useRef(false);
+  const tokenApiCalledRef = useRef(false);
 
   const [showLoginAlert, setShowLoginAlert] = useState(false);
-  const [showPasskeyAlert, setShowPasskeyAlert] = useState(false);
 
   const handleCloseLoginAlert = () => {
     setShowLoginAlert(false);
   };
 
   const handleClosePasskeyAlert = () => {
-    setShowPasskeyAlert(false);
     // Delete the result query param so it doesn't interfere with other API requests
     searchParams.delete("result");
     setSearchParams(searchParams);
@@ -54,7 +52,7 @@ const Store = () => {
 
   useEffect(() => {
     const finishLogin = ({ code, state }: AuthorizeResponse) => {
-      if (state === oauth.state && !tokenApiCalled.current) {
+      if (state === oauth.state && !tokenApiCalledRef.current) {
         // Exchange the authorization code for JWTs
         // Don't call this more than once since the code will get invalidated
         void getToken({
@@ -62,7 +60,7 @@ const Store = () => {
           code,
           codeVerifier: oauth.codeVerifier,
         });
-        tokenApiCalled.current = true;
+        tokenApiCalledRef.current = true;
       } else if (state !== oauth.state) {
         // This can also happen if the user refreshes the page before they finish entering their credentials
         // (The Redux store is cleared and the client forgets what it generated.)
@@ -167,18 +165,12 @@ const Store = () => {
         })
       );
       setShowLoginAlert(true);
-      tokenApiCalled.current = false;
+      tokenApiCalledRef.current = false;
     } else if (loginResult.error !== undefined) {
       setShowLoginAlert(true);
-      tokenApiCalled.current = false;
+      tokenApiCalledRef.current = false;
     }
   }, [dispatch, loginResult]);
-
-  useEffect(() => {
-    if (isPasskeyRedirect) {
-      setShowPasskeyAlert(true);
-    }
-  }, [isPasskeyRedirect]);
 
   if (getServicesResult.isLoading) {
     return <CircularProgress />;
@@ -202,11 +194,11 @@ const Store = () => {
           <TransitionGroup component={Fragment}>
             {getServicesResult.data?.map((service) => (
               // Show a smooth transition when cards appear or disappear
-              (<Grow key={service.Id}>
+              <Grow key={service.Id}>
                 <Grid size={{ xs: 4 }}>
                   <ServiceCard service={service} />
                 </Grid>
-              </Grow>)
+              </Grow>
             ))}
           </TransitionGroup>
         </Grid>
@@ -218,7 +210,7 @@ const Store = () => {
           onClose={handleCloseLoginAlert}
         />
         <AccountSnackbar
-          open={showPasskeyAlert}
+          open={isPasskeyRedirect}
           isSuccess={passkeySuccess}
           successMessage="Successfully added a new passkey!"
           errorMessage="Failed to add a new passkey, please try again later."

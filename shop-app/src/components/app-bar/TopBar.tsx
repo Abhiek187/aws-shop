@@ -137,7 +137,7 @@ const TopBar = () => {
         next: Constants.TokenActions.PROFILE,
       });
     }
-  }, [navigate, oauth.accessToken, oauth.idToken, refreshToken]);
+  }, [navigate, oauth.accessToken, oauth.idToken, publishEvent, refreshToken]);
 
   const handleOpenAccountDialog = useCallback(async () => {
     const isValidAccessToken = await isValidJWT(oauth.accessToken);
@@ -190,7 +190,7 @@ const TopBar = () => {
       localStorage.removeItem(Constants.LocalStorage.REFRESH_TOKEN);
       dispatch(appActions.logOut());
     }
-  }, [dispatch, refreshResult]);
+  }, [dispatch, handleOpenAccountDialog, handleOpenProfile, refreshResult]);
 
   const handleToggleMode = () => {
     // Publish the event as the opposite of whether it's light or dark mode when toggling
@@ -248,9 +248,8 @@ const TopBar = () => {
 
   const handleDeleteAccount = async () => {
     // Dynamically import the AWS SDK to reduce the build size
-    const { CognitoIdentityProviderClient, DeleteUserCommand } = await import(
-      "@aws-sdk/client-cognito-identity-provider"
-    );
+    const { CognitoIdentityProviderClient, DeleteUserCommand } =
+      await import("@aws-sdk/client-cognito-identity-provider");
     const cognito = new CognitoIdentityProviderClient({
       region: Constants.Cognito.REGION,
     });

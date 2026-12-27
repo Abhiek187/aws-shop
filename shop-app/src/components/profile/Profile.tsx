@@ -68,14 +68,14 @@ const Profile = () => {
       console.error("List passkeys error:", error);
       setCredentials([]);
     }
-  }, []);
+  }, [oauth.accessToken]);
 
   useEffect(() => {
     // Fetch passkeys if signed in
     if (oauth.accessToken.length > 0) {
       void fetchPasskeys();
     }
-  }, [oauth.accessToken]);
+  }, [fetchPasskeys, oauth.accessToken]);
 
   const handleCloseProfile = useCallback(() => {
     void navigate(-1);
