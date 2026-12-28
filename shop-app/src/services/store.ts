@@ -34,15 +34,14 @@ export const storeApi = createApi({
     }),
     // Amazon Pinpoint has been discontinued as of 10/30/26
     publishEvent: builder.mutation<string, EventRequest>({
-      queryFn: () => ({ data: "" }),
-      // query: (eventBody) => ({
-      //   url: "/event",
-      //   method: "POST",
-      //   headers: {
-      //     "Content-Type": "application/json",
-      //   },
-      //   body: eventBody,
-      // }),
+      query: (eventBody) => ({
+        url: "/event",
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: eventBody,
+      }),
     }),
   }),
 });

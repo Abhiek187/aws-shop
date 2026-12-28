@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from freezegun import freeze_time
 import json
-import os
+import logging
 import pytest
 import sys
 
@@ -53,40 +53,35 @@ def test_event_properties(properties, expected_attributes, expected_metrics):
     assert actual_metrics == expected_metrics
 
 
-def test_publish_event(pinpoint_client, pinpoint_app):
-    timestamp = datetime.now().isoformat()
+def test_publish_event(caplog):
+    timestamp = datetime.now(tz=timezone.utc)
+    timestamp_ms = round(timestamp.timestamp() * 1000)
 
     with freeze_time(timestamp):
-        analytics.publish_event(VALID_EVENT, pinpoint_client)
-        pinpoint_client.put_events.assert_called_once_with(
-            ApplicationId=os.environ["PinpointAppId"],
-            EventsRequest={
-                "BatchItem": {
-                    "anonymous": {
-                        "Endpoint": {},
-                        "Events": {
-                            f"event-{timestamp}": {
-                                "Attributes": VALID_ATTRIBUTES,
-                                "EventType": VALID_EVENT["name"],
-                                "Metrics": VALID_METRICS,
-                                "Timestamp": timestamp,
+        with caplog.at_level(logging.INFO):
+            analytics.publish_event(VALID_EVENT)
+
+        expected_emf_log = {
+            "_aws": {
+                "Timestamp": timestamp_ms,
+                "CloudWatchMetrics": [
+                    {
+                        "Namespace": "AWS-Shop",
+                        "Dimensions": [
+                            []
+                        ],
+                        "Metrics": [
+                            {
+                                "Name": "EventCount",
+                                "Unit": "Count"
                             }
-                        },
+                        ]
                     }
-                }
+                ]
             },
-        )
-
-
-@pytest.mark.parametrize("apigw_event", ["pinpoint-test-event.json"], indirect=True)
-def test_analytics_handler_with_invalid_app_id(apigw_event):
-    lambda_response = analytics.handler(apigw_event, "")
-    body = json.loads(lambda_response["body"])
-
-    # Response should be 400 since the PinpointAppId env var isn't set
-    assert lambda_response["statusCode"] == 400
-    assert lambda_response["headers"] == {
-        "Content-Type": "application/json",
-    }
-    # Ex: "An error occurred (NotFoundException) when calling the PutEvents operation: Resource not found"
-    assert "PutEvents" in body
+            "EventCount": 1,
+            "eventType": VALID_EVENT["name"],
+            **VALID_ATTRIBUTES,
+            **VALID_METRICS
+        }
+        assert json.dumps(expected_emf_log) in caplog.text

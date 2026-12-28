@@ -33,7 +33,6 @@ Resources:
             - SQS
             - ECR
             - COGNITO
-            - PINPOINT
             - ROUTE53
             - CLOUDWATCH
             - XRAY
