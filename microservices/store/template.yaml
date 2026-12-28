@@ -266,25 +266,12 @@ Resources:
           - IAM_NO_INLINE_POLICY_CHECK # SAM policy templates become inline policies
     Properties:
       Handler: analytics.handler
-      Description: Publish events to Pinpoint
+      Description: Publish events to CloudWatch
       Events:
         HttpApiEvent:
           Type: HttpApi
           Properties:
             ApiId: !Ref HttpApi
-      Policies:
-        - Version: "2012-10-17"
-          Statement:
-            - Effect: Allow
-              Action:
-                - mobiletargeting:PutEvents
-              Resource:
-                - !Sub
-                  - "arn:${AWS::Partition}:mobiletargeting:${AWS::Region}:${AWS::AccountId}:apps/${projectId}/events"
-                  - projectId: !Ref PinpointApp
-      Environment:
-        Variables:
-          PinpointAppId: !Ref PinpointApp
   # DynamoDB
   AWSServiceTable:
     # SAM version is limited
@@ -324,14 +311,6 @@ Resources:
         # Back up the table every second for 35 days (only charged based on table+index size)
         PointInTimeRecoveryEnabled: true
       TableClass: STANDARD
-  # Pinpoint
-  PinpointApp:
-    Type: AWS::Pinpoint::App
-    Properties:
-      Name: AWS-Shop
-      Tags:
-        # Some resources specify tags as maps instead of arrays
-        AppManagerCFNStackKey: !Ref AWS::StackId
 Outputs:
   CloudFrontURL:
     Description: CloudFront URL of the API

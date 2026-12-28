@@ -71,7 +71,7 @@ paths:
         $ref: "#/components/x-amazon-apigateway-integrations/lambda"
   /event:
     post:
-      summary: Publish an event to Pinpoint
+      summary: Publish an event to CloudWatch
       requestBody:
         required: true
         content:

@@ -1,10 +1,6 @@
-import boto3
-from datetime import datetime
 import json
 import logging
-import os
-
-pinpoint = boto3.client("pinpoint")
+from time import time
 
 # Enable detailed logging
 LOG = logging.getLogger()
@@ -65,60 +61,40 @@ def handler(event, context):
     return response
 
 
-def publish_event(event, pinpoint=pinpoint):
-    app_id = os.environ.get("PinpointAppId", "")
-    timestamp = datetime.now().isoformat()
-    # anonymous = generic endpoint ID that encompases all users
-    endpoint_id = "anonymous"
-    event_id = f"event-{timestamp}"
+def publish_event(event):
+    timestamp_ms = round(time() * 1000)
+    namespace = "AWS-Shop"
     attributes, metrics = categorize_event_properties(event["properties"])
 
-    events_request = {
-        "BatchItem": {
-            f"{endpoint_id}": {
-                "Endpoint": {},
-                "Events": {
-                    f"{event_id}": {
-                        "Attributes": attributes,
-                        "EventType": event["name"],
-                        "Metrics": metrics,
-                        "Timestamp": timestamp,
-                    }
-                },
-            }
-        }
-    }
-
-    response = pinpoint.put_events(
-        ApplicationId=app_id,
-        EventsRequest=events_request,
-    )
-    LOG.info(f"Pinpoint response: {response}")
-
-    """
-    Sample response:
-    {
-        "ResponseMetadata": { ... },
-        "EventsResponse": {
-            "Results": {
-                "anonymous": {
-                    "EndpointItemResponse": {"Message": "Accepted", "StatusCode": 202},
-                    "EventsItemResponse": {
-                        "event-2024-08-11T20:26:22.250176": {
-                            "Message": "Accepted",
-                            "StatusCode": 202,
+    # CloudWatch automatically extracts the metrics from logs in EMF (Embedded Metrics Format)
+    # https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format_Specification.html
+    emf_log = {
+        "_aws": {
+            "Timestamp": timestamp_ms,
+            "CloudWatchMetrics": [
+                {
+                    "Namespace": namespace,
+                    # Keep dimensionless so each event only counts as 1 custom metric
+                    "Dimensions": [
+                        []
+                    ],
+                    "Metrics": [
+                        {
+                            "Name": "EventCount",
+                            "Unit": "Count"
                         }
-                    },
+                    ]
                 }
-            }
+            ]
         },
+        "EventCount": 1,
+        "eventType": event["name"],
+        **attributes,
+        **metrics
     }
-    """
-    events_response = response["EventsResponse"]["Results"][endpoint_id][
-        "EventsItemResponse"
-    ][event_id]
-    # Status code will either be 202 (success) or 400 (failure)
-    return events_response["StatusCode"], events_response["Message"]
+
+    LOG.info(json.dumps(emf_log))
+    return 202, "Accepted"
 
 
 def validate_event_object(event):

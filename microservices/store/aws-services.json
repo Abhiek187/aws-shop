@@ -322,13 +322,6 @@
     "Category": "trial"
   },
   {
-    "Name": "Pinpoint",
-    "Description": "Send targeted notifications to users, Airship-like",
-    "Price": 1e-3,
-    "Unit": "user endpoint",
-    "Category": "trial"
-  },
-  {
     "Name": "RDS",
     "Description": "Relational database",
     "Price": 14.4,
