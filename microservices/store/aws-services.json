@@ -448,6 +448,20 @@
     "Category": "paid"
   },
   {
+    "Name": "Bedrock",
+    "Description": "Build and manage generative AI applications",
+    "Price": 4e-6,
+    "Unit": "token",
+    "Category": "paid"
+  },
+  {
+    "Name": "Bedrock AgentCore",
+    "Description": "Build and manage AI agents",
+    "Price": 39.45,
+    "Unit": "runtime instance",
+    "Category": "paid"
+  },
+  {
     "Name": "Cloud9",
     "Description": "Cloud IDE",
     "Price": 7.2,
