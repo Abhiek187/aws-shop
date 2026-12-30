@@ -108,5 +108,5 @@ jobs:
           parameter-overrides: file://${{ github.workspace }}/${{ env.PARAM_FILE }}
           # tags only supports strings, not file paths
           tags: ${{ env.TAGS }}
-          no-fail-on-empty-changeset: "1"
+          fail-on-empty-changeset: false
           capabilities: CAPABILITY_NAMED_IAM
