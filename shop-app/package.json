@@ -24,7 +24,7 @@
     "react-redux": "^9.3.3",
     "react-router": "^8.5.5",
     "react-transition-group": "^4.4.5",
-    "use-debounce": "^10.1.1"
+    "use-debounce": "^10.1.3"
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "^5.30.10",
